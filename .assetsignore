@@ -1,0 +1,15 @@
+# Worker source and migration files must never be published as browser assets.
+/src/**
+/migrations/**
+/docs/**
+/supabase/**
+/.github/**
+/node_modules/**
+/package.json
+/package-lock.json
+/wrangler.jsonc
+/.assetsignore
+/.dev.vars
+/.gitignore
+/README.md
+/start-local.bat
