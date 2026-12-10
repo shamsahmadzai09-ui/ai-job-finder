@@ -184,6 +184,15 @@ export function dashboardPage() {
     pageHead('Dashboard', 'Your job-search overview for opportunities across Afghanistan. Numbers appear only when real data exists.'),
     opportunities,
     statsGrid,
+    el('section', { class: 'card' },
+      el('h2', { text: 'Quick access' }),
+      el('p', { class: 'muted', text: 'Browse organizations, discover new employers, and search verified vacancies.' }),
+      el('div', { class: 'btn-row' },
+        el('a', { class: 'btn primary', href: '#/catalogue', text: 'Open Catalogue' }),
+        el('a', { class: 'btn', href: '#/organizations', text: 'Organization Discovery' }),
+        el('a', { class: 'btn', href: '#/search', text: 'Search Jobs' })
+      )
+    ),
     el('div', { class: 'grid-2' },
       el('section', { class: 'card' },
         el('h2', { text: 'Build progress' }),
