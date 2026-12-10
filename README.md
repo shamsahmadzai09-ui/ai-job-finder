@@ -7,9 +7,9 @@ A multi-user AI-assisted job-search PWA for people looking for work **inside Afg
 | Area | Current verified state |
 |---|---|
 | PWA shell, routing, authentication, private profile editor | Implemented; deployment/device verification remains |
-| Organization discovery and website checks | Implemented; these checks are not proof every employer career site was scanned |
+| Organization discovery, website checks, and searchable Organization Catalogue | Implemented; catalogue lists registry organizations and separates hiring/collection-permission status |
 | Job sources and vacancy ingestion | Partial; permissions are pending and live jobs table currently has 0 rows |
-| Dashboard and Job Search | UI and database queries exist; awaiting verified imported jobs |
+| Dashboard and Job Search | Live overview, recent verified vacancies, and job search UI implemented |
 | Recommended Jobs / matching | Profile-based keyword scoring and explanations implemented; advanced persisted/AI matching remains |
 | CV & Cover Letter / PDF | Profile-based editable templates, private saving, and print-to-PDF implemented; AI provider not configured |
 | Email Center / Gmail | Private email drafts and manual mail-app handoff implemented; Gmail OAuth not configured |
