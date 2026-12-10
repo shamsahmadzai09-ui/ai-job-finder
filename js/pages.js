@@ -1247,6 +1247,106 @@ export function notFoundPage() {
 
 
 // ------------------------------------------------------ Organization discovery registry
+// ---------------------------------------------------------------- Organization Catalogue
+export function organizationCataloguePage() {
+  const search = el('input', { class: 'input', type: 'search', placeholder: 'Search organization name, sector, province…', 'aria-label': 'Search organizations' });
+  const sector = el('select', { class: 'input', 'aria-label': 'Filter by sector' },
+    el('option', { value: '', text: 'All sectors' }),
+    ...['NGO','Humanitarian','Government','Banking','Telecommunications','Private sector','Education','Health','UN / International','Other'].map((v) => el('option', { value: v, text: v }))
+  );
+  const hiring = el('select', { class: 'input', 'aria-label': 'Filter by hiring status' },
+    el('option', { value: '', text: 'All hiring statuses' }),
+    el('option', { value: 'hiring', text: 'Currently hiring' }),
+    el('option', { value: 'not_hiring', text: 'Not currently hiring' }),
+    el('option', { value: 'unknown', text: 'Hiring status unknown' })
+  );
+  const permission = el('select', { class: 'input', 'aria-label': 'Filter by collection permission' },
+    el('option', { value: '', text: 'All collection permissions' }),
+    el('option', { value: 'approved', text: 'Collection approved' }),
+    el('option', { value: 'pending', text: 'Permission pending' }),
+    el('option', { value: 'denied', text: 'Collection not allowed' })
+  );
+  const status = el('p', { class: 'muted', text: 'Loading organization catalogue…', 'aria-live': 'polite' });
+  const cards = el('div', { class: 'grid-2' });
+  const controls = el('div', { class: 'profile-fields catalogue-filters' },
+    el('label', { class: 'profile-field' }, el('span', { text: 'Search' }), search),
+    el('label', { class: 'profile-field' }, el('span', { text: 'Sector' }), sector),
+    el('label', { class: 'profile-field' }, el('span', { text: 'Hiring status' }), hiring),
+    el('label', { class: 'profile-field' }, el('span', { text: 'Collection permission' }), permission)
+  );
+  const root = el('div', {},
+    pageHead('Organization Catalogue', 'Browse Afghan employers, NGOs, public institutions, banks, telecoms, and other organizations.'),
+    el('section', { class: 'card' },
+      el('p', { class: 'muted', text: 'This catalogue lists organizations registered in the platform. An organization listing does not mean it is hiring. Collection permission and vacancy verification are tracked separately.' }),
+      controls,
+      status,
+      cards
+    )
+  );
+  let organizations = [];
+  const render = () => {
+    const q = search.value.trim().toLowerCase();
+    const sectorFilter = sector.value.toLowerCase();
+    const hiringFilter = hiring.value;
+    const permissionFilter = permission.value;
+    const filtered = organizations.filter((org) => {
+      const haystack = [org.organization_name, org.sector, org.official_website, org.careers_url, org.notes].filter(Boolean).join(' ').toLowerCase();
+      if (q && !haystack.includes(q)) return false;
+      if (sectorFilter && String(org.sector || '').toLowerCase() !== sectorFilter) return false;
+      if (hiringFilter === 'hiring' && org.hiring_status !== 'hiring') return false;
+      if (hiringFilter === 'not_hiring' && org.hiring_status !== 'not_hiring') return false;
+      if (hiringFilter === 'unknown' && !['unknown',null,''].includes(org.hiring_status)) return false;
+      if (permissionFilter === 'approved' && !['approved','allowed'].includes(String(org.collection_permission_status || '').toLowerCase())) return false;
+      if (permissionFilter === 'pending' && !['pending','unknown',null,''].includes(String(org.collection_permission_status || '').toLowerCase())) return false;
+      if (permissionFilter === 'denied' && !['denied','not_allowed','revoked'].includes(String(org.collection_permission_status || '').toLowerCase())) return false;
+      return true;
+    });
+    status.textContent = filtered.length + ' organizations shown · ' + organizations.length + ' total in catalogue';
+    if (!filtered.length) {
+      cards.replaceChildren(el('p', { class: 'muted', text: 'No organizations match these filters.' }));
+      return;
+    }
+    cards.replaceChildren(...filtered.map((org) => {
+      const hiringLabel = org.hiring_status === 'hiring' ? 'Hiring status: Hiring' : org.hiring_status === 'not_hiring' ? 'Hiring status: Not hiring' : 'Hiring status: Unknown';
+      const perm = String(org.collection_permission_status || 'pending').toLowerCase();
+      const permLabel = ['approved','allowed'].includes(perm) ? 'Collection: Approved' : ['denied','not_allowed','revoked'].includes(perm) ? 'Collection: Not allowed' : 'Collection: Pending';
+      const links = el('div', { class: 'btn-row' });
+      if (org.official_website) links.append(el('a', { class: 'btn small', href: org.official_website, target: '_blank', rel: 'noopener noreferrer', text: 'Official website' }));
+      if (org.careers_url) links.append(el('a', { class: 'btn small', href: org.careers_url, target: '_blank', rel: 'noopener noreferrer', text: 'Careers page' }));
+      if (!links.childNodes.length) links.append(el('span', { class: 'muted', text: 'Official website not recorded' }));
+      return el('article', { class: 'card vacancy-evidence' },
+        el('h3', { text: org.organization_name || 'Unnamed organization' }),
+        el('p', { class: 'detail', text: 'Sector: ' + (org.sector || 'Not classified') }),
+        el('p', { class: 'detail', text: hiringLabel }),
+        el('p', { class: 'detail', text: permLabel }),
+        el('p', { class: 'detail', text: 'Website verification: ' + (org.verification_status || 'Not verified') }),
+        org.last_hiring_checked_at ? el('p', { class: 'muted', text: 'Last hiring review: ' + String(org.last_hiring_checked_at).slice(0,16).replace('T',' ') }) : null,
+        links
+      );
+    }));
+  };
+  [search, sector, hiring, permission].forEach((control) => control.addEventListener('input', render));
+  [sector, hiring, permission].forEach((control) => control.addEventListener('change', render));
+  getClient().then(async (client) => {
+    const rows = [];
+    const pageSize = 500;
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await client.from('organization_candidates')
+        .select('id,organization_name,official_website,careers_url,verification_status,hiring_status,last_hiring_checked_at,collection_permission_status,sector,notes')
+        .order('organization_name')
+        .range(from, from + pageSize - 1);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (!data || data.length < pageSize) break;
+    }
+    organizations = rows;
+    render();
+  }).catch((error) => {
+    status.textContent = 'Could not load the organization catalogue: ' + (error.message || 'Please try again.');
+  });
+  return root;
+}
+
 export function organizationDiscoveryPage() {
   const status = el('p', { class: 'muted', text: 'Loading discovered organizations…', 'aria-live': 'polite' });
   const progressText = el('p', { class: 'muted', text: 'Website checks have not started yet.', 'aria-live': 'polite' });
