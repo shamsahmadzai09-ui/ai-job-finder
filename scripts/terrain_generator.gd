@@ -120,8 +120,8 @@ func _create_camera() -> void:
     camera.size = 5000.0
     camera.position = Vector3(0.0, 4300.0, 4300.0)
     camera.far = 12000.0
-    camera.look_at(Vector3.ZERO, Vector3.UP)
     add_child(camera)
+    camera.look_at(Vector3.ZERO, Vector3.UP)
     camera.current = true
 
 func _create_sun() -> void:
