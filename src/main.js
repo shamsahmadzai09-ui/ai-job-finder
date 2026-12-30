@@ -132,6 +132,7 @@ controls.minDistance = 180;
 controls.maxDistance = 3300;
 controls.maxPolarAngle = Math.PI * 0.47;
 controls.screenSpacePanning = true;
+controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
 controls.update();
 
 document.querySelector('#reset-camera').addEventListener('click', () => {
