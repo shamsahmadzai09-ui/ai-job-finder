@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17251b" />
+    <meta name="description" content="Fantasy Kingdoms — a large-scale fantasy RTS prototype." />
+    <title>Fantasy Kingdoms — World Terrain Prototype</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="topbar">
+        <div class="brand"><span class="brand-mark">FK</span><div><strong>FANTASY KINGDOMS</strong><small>WORLD TERRAIN PROTOTYPE</small></div></div>
+        <div class="status"><i></i> TERRAIN ONLINE</div>
+      </div>
+      <aside class="panel">
+        <div class="eyebrow">WORLD GENERATION</div>
+        <h1>The First Frontier</h1>
+        <p>A living landscape is the foundation of every kingdom.</p>
+        <div class="divider"></div>
+        <div class="stat"><span>WORLD SIZE</span><b>2,048 × 2,048 m</b></div>
+        <div class="stat"><span>CHUNK GRID</span><b>8 × 8 · 64 chunks</b></div>
+        <div class="stat"><span>RENDERER</span><b>Three.js · WebGL</b></div>
+        <div class="divider"></div>
+        <div class="legend"><span class="swatch grass"></span> Plains &amp; valleys</div>
+        <div class="legend"><span class="swatch hill"></span> Hills &amp; highlands</div>
+        <div class="legend"><span class="swatch rock"></span> Mountain rock</div>
+        <div class="legend"><span class="swatch snow"></span> High peaks</div>
+        <div class="divider"></div>
+        <div class="controls"><b>MAP CONTROLS</b><span>Drag · Pan camera</span><span>Scroll · Zoom</span><span>Right-drag · Rotate view</span></div>
+        <button id="reset-camera" type="button">Reset camera</button>
+      </aside>
+      <div class="bottom-note">PROCEDURAL WORLD · TERRAIN MILESTONE 01</div>
+      <div id="loading" class="loading"><div class="spinner"></div><span>FORMING THE LANDSCAPE…</span></div>
+      <div id="error" class="error" hidden></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
